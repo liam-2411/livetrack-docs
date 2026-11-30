@@ -1,6 +1,7 @@
 ---
 layout: default
 title: LiveTrack
+permalink: /spec/
 ---
 
 # LiveTrack｜全球音樂演出追蹤器

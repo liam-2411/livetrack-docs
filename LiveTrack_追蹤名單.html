@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiveTrack 追蹤名單</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #5e5e5e;
+      --line: #e1e1e1;
+      --surface: #fff;
+      --rail: #f2f2f2;
+      --soft: #ededed;
+      --accent: #373737;
+      --accent-dark: #242424;
+      --accent-soft: #e7e7e7;
+      --glass: rgb(255 255 255 / .59);
+      --glass-strong: rgb(255 255 255 / .76);
+      --glass-line: rgb(255 255 255 / .92);
+      --glass-shadow: 0 10px 28px #2222220e, 0 1px 3px #22222209, inset 0 1px 0 #fff;
+      --glass-blur: blur(22px) saturate(145%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 10%, #e2e2e2 0%, transparent 49%),
+        radial-gradient(ellipse at 16% 80%, #e8e8e8 0%, transparent 54%),
+        #f7f7f7;
+      background-attachment: fixed;
+      color: var(--ink);
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button {
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      transition: background-color 140ms, color 140ms, transform 140ms;
+    }
+    button:enabled:active { transform: scale(.97); }
+    button:disabled { opacity: .48; cursor: default; }
+    :focus-visible { outline: 2px solid #555555; outline-offset: 2px; }
+    a { color: var(--accent); }
+    [hidden] { display: none !important; }
+    .app {
+      display: grid;
+      grid-template-columns: 252px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      min-height: 100vh;
+      max-height: 100dvh;
+      overflow-y: auto;
+      padding: 26px 16px;
+      background: #f6f6f6c4;
+      border-right: 1px solid #ffffffdb;
+      box-shadow: 1px 0 14px #25252509;
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 6px;
+      font-size: 21px;
+      font-weight: 760;
+      letter-spacing: -.055em;
+      line-height: 1.2;
+    }
+    .brand-accent { color: var(--accent); }
+    .logo {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 36px;
+      height: 36px;
+      color: white;
+      background: linear-gradient(150deg, #636363, #2c2c2c);
+      border-radius: 10px;
+      box-shadow: 0 2px 6px #24242430;
+    }
+    .logo svg { width: 22px; }
+    .app-nav { display: grid; gap: 4px; margin-top: 24px; }
+    .app-nav a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 39px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 620;
+      text-decoration: none;
+    }
+    .app-nav a:hover { background: #e9e9e9; }
+    .app-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-dark); }
+    .app-nav .ico { color: var(--accent); }
+    .ico {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      vertical-align: middle;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .page {
+      width: min(100%, 1460px);
+      min-width: 0;
+      margin-inline: auto;
+      padding: 32px clamp(22px, 3.3vw, 54px) 32px;
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: flex-end;
+      min-width: 0;
+      min-height: 195px;
+      overflow: hidden;
+      padding: clamp(21px, 3.5vw, 43px);
+      border: 1px solid var(--glass-line);
+      border-radius: 24px;
+      background: linear-gradient(112deg, #fffc 8%, #f2f2f2bd 59%, #d1d1d1b8);
+      box-shadow: var(--glass-shadow);
+      color: #242424;
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      border: 1px solid #ffffff85;
+      border-radius: 40px;
+      transform: rotate(-17deg);
+    }
+    .hero::before {
+      width: clamp(190px, 31%, 365px);
+      height: 150%;
+      right: -5%;
+      bottom: -64%;
+      background: linear-gradient(155deg, #ffffff77, #72727231);
+      box-shadow: 0 9px 24px #35353514, inset 0 1px 1px #fff9;
+    }
+    .hero::after {
+      width: clamp(100px, 16%, 185px);
+      height: 115%;
+      right: 5%;
+      top: -64%;
+      background: #fffb;
+      opacity: .61;
+    }
+    .hero-copy { max-width: 37rem; }
+    .hero h1 {
+      font-size: clamp(31px, 4.5vw, 60px);
+      font-weight: 760;
+      letter-spacing: -.045em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+    .hero p { margin-top: 9px; color: #4c4c4c; font-size: 14px; }
+    .hint { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .primary {
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: white;
+      font-weight: 650;
+    }
+    .primary:hover:enabled { background: var(--accent-dark); }
+    @media (max-width: 900px) {
+      .app { display: block; }
+      .sidebar {
+        position: static;
+        min-height: auto;
+        max-height: none;
+        overflow: visible;
+        border-right: 0;
+        padding: 0;
+      }
+      .sidebar-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 13px clamp(14px, 3vw, 28px);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { margin: 0; }
+      .app-nav { display: flex; gap: 3px; margin-top: 0; }
+      .app-nav a { gap: 6px; min-height: 36px; }
+      .page { padding: 20px clamp(12px, 3vw, 28px) 24px; }
+      .hero { min-height: 166px; }
+    }
+    @media (max-width: 430px) {
+      .brand { gap: 7px; font-size: 18px; }
+      .logo { width: 30px; height: 30px; border-radius: 8px; }
+      .logo svg { width: 18px; }
+      .app-nav a { padding-inline: 7px; font-size: 12px; }
+      .app-nav .ico { display: none; }
+      .hero { min-height: 148px; border-radius: 17px; }
+      .hero p { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      button:enabled:active { transform: none; }
+    }
+    .roster-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(240px, 1fr);
+      align-items: start;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .editor-column { display: grid; gap: 18px; min-width: 0; }
+    .card {
+      min-width: 0;
+      padding: clamp(15px, 2.2vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .card h2 { font-size: 19px; letter-spacing: -.02em; }
+    .card-head, .field-row, .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .card-head { justify-content: space-between; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 19px; font-weight: 720; letter-spacing: -.02em; }
+    .field-row { align-items: stretch; }
+    input, textarea {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #dddddd;
+      border-radius: 9px;
+      background: var(--soft);
+      color: var(--ink);
+    }
+    input { flex: 1 1 190px; }
+    textarea { display: block; width: 100%; min-height: 105px; margin-top: 7px; }
+    .card button:not(.primary) {
+      min-height: 33px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 620;
+    }
+    .card button:not(.primary):hover:enabled { background: var(--accent-soft); }
+    #status { margin-top: 8px; color: var(--accent-dark); overflow-wrap: anywhere; }
+    #status:empty, #candidates:empty { display: none; }
+    #review { margin-top: 10px; padding: 12px; border: 1px solid #eed8e6; border-radius: 10px; background: #fff5fa; }
+    #review-title { font-weight: 680; overflow-wrap: anywhere; }
+    .actions { margin-top: 8px; }
+    #muse-prompt { margin-top: 9px; }
+    .count-pill { display: inline-block; margin-left: 3px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-size: 12px; vertical-align: middle; }
+    #empty { margin-top: 12px; padding: 13px 11px; border-radius: 9px; background: var(--soft); }
+    #artists { margin: 8px 0 0; padding: 0; list-style: none; }
+    #artists:empty { display: none; }
+    #artists li { padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    .artist-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .artist-row span { font-weight: 650; }
+    .artist-row button { flex: none; }
+    .muse-card { background: var(--rail); }
+    #muse-rules { margin: 9px 0 0; padding-left: 20px; color: #484848; font-size: 14px; }
+    #muse-rules li + li { margin-top: 8px; }
+    #muse-rules li::marker { color: var(--accent); font-weight: 720; }
+    @media (max-width: 650px) {
+      .roster-columns { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      background: var(--glass);
+      border-color: var(--glass-line);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
+    .muse-card { background: rgb(237 237 237 / .65); }
+    input, textarea {
+      background: #e9e9e9a6;
+      box-shadow: inset 0 1px 3px #33333310;
+    }
+    .card button:not(.primary) { background: #ffffffae; }
+    #empty { background: #e9e9e9a6; }
+
+    .roster-export { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 14px; }
+    .roster-export .hint { margin: 0; }
+    .venue-form { margin-top: 9px; }
+    .venue-form label { font-size: 14px; }
+    #roster-venues { margin: 8px 0 0; padding: 0; list-style: none; }
+    #roster-venues li { padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    #venue-empty { margin-top: 8px; }
+    #venue-review { margin-top: 10px; padding: 12px; border: 1px solid #eed8e6; border-radius: 10px; background: #fff5fa; }
+    #venue-review-title { font-weight: 680; overflow-wrap: anywhere; }
+    #venue-status { margin-top: 6px; color: var(--accent-dark); overflow-wrap: anywhere; }
+    #venue-status:empty, #venue-candidates:empty, #roster-venues:empty { display: none; }
+    #venue-muse { margin-top: 9px; }
+    #venue-muse summary { cursor: pointer; font-size: 13px; font-weight: 670; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2m2-5v10m5-14v18m5-13v8m4-4h1"/></svg></div><span>LiveTrack<span class="brand-accent">.</span></span></div>
+        <nav class="app-nav" aria-label="LiveTrack">
+          <a href="LiveTrack_v0.2.html" id="calendar-link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4M8 14h2m4 0h2m-8 3h2"/></svg><span>演出月曆</span></a>
+          <a href="LiveTrack_追蹤名單.html" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M11 8.5h5.5M11 12h5.5M11 15.5h5.5M7.5 8.5h.1m-.1 3.5h.1m-.1 3.5h.1"/></svg><span>追蹤名單</span></a>
+        </nav>
+      </div>
+    </aside>
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <h1 id="page-title">追蹤名單</h1>
+        </div>
+      </section>
+      <div class="roster-export">
+        <button id="export" class="primary" type="button" disabled>下載名單 Markdown</button>
+        <p class="hint">將下載的 .md 檔上傳給 Muse。</p>
+      </div>
+      <div class="roster-columns">
+        <div class="editor-column">
+    <section class="card" aria-labelledby="add-title">
+      <form id="add-form" class="field">
+        <label id="add-title" for="artist-name">新增音樂人</label>
+        <div class="field-row">
+          <input id="artist-name" maxlength="100" placeholder="輸入音樂人或樂團名稱"
+                 autocomplete="off" aria-describedby="name-hint" required>
+          <button class="primary" type="submit">檢查並新增</button>
+        </div>
+        <p id="name-hint" class="hint">會比對已知名稱、別名與你確認過的名單。</p>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section id="review" aria-labelledby="review-title" hidden>
+        <p id="review-title" role="alert"></p>
+        <div id="candidates" class="actions"></div>
+        <div class="actions">
+          <button id="edit-name" type="button">回去修改</button>
+          <button id="accept-name" type="button">我已核對名稱，新增</button>
+          <button id="show-muse" type="button" aria-controls="muse-prompt" aria-expanded="false">用 Muse 查證</button>
+        </div>
+        <div id="muse-prompt" hidden>
+          <label for="muse-text" class="hint">將這段指令貼到 Muse，查證後回來輸入確認的名稱。</label>
+          <textarea id="muse-text" readonly></textarea>
+        </div>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="list-title">
+      <div class="card-head">
+        <h2 id="list-title">追蹤音樂人 <span id="count" class="count-pill">0 位</span></h2>
+      </div>
+      <p class="hint" id="empty">目前還沒有追蹤的音樂人。</p>
+      <ol id="artists"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="roster-venue-title">
+      <h2 id="roster-venue-title">追蹤場館 <span class="count-pill" id="roster-venue-count">0 個</span></h2>
+      <form id="roster-venue-form" class="field venue-form">
+        <label for="roster-venue-name">新增場館</label>
+        <div class="field-row">
+          <input id="roster-venue-name" maxlength="120" placeholder="輸入場館名稱" required>
+          <input id="roster-venue-city" maxlength="80" placeholder="城市（可留空）" aria-label="場館城市">
+        </div>
+        <div class="field-row">
+          <input id="roster-venue-url" type="url" maxlength="2000" placeholder="官方節目表網址（可留空）" aria-label="官方節目表網址">
+          <button class="primary" type="submit">檢查並新增</button>
+        </div>
+      </form>
+      <p id="venue-status" role="status"></p>
+      <section id="venue-review" aria-labelledby="venue-review-title" hidden>
+        <p id="venue-review-title" role="alert"></p>
+        <div id="venue-candidates" class="actions"></div>
+        <div class="actions">
+          <button id="edit-venue" type="button">回去修改</button>
+          <button id="accept-venue" type="button">我已核對場館，新增</button>
+        </div>
+      </section>
+      <p class="hint" id="venue-empty">目前還沒有追蹤的場館。</p>
+      <ul id="roster-venues"></ul>
+      <details id="venue-muse" hidden>
+        <summary>用 Muse 查場館演出</summary>
+        <label class="hint" for="venue-prompt">複製指令給 Muse，再到演出月曆匯入場次。</label>
+        <textarea id="venue-prompt" readonly></textarea>
+      </details>
+    </section>
+        </div>
+    <section class="card muse-card" aria-labelledby="muse-title">
+      <h2 id="muse-title">給 Muse 的名單確認規則</h2>
+      <ol id="muse-rules">
+        <li>以這份檔案的音樂人與場館名單為準。每次提醒時先列出目前名單，問我是否照舊或有增減，等我回覆再查演出。</li>
+        <li>收到新名稱時，優先查藝人官網、唱片公司或官方售票頁。如果能唯一確認是別名或拼字差異，使用正式名稱，並告訴我原輸入、修正結果和來源連結。</li>
+        <li>如果有同名候選、來源互相矛盾，或無法辨識，請保留我的原輸入並請我檢查。確認前先擱置該筆，演出報表沿用其他已確認的名稱。</li>
+      </ol>
+    </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    'use strict';
+
+    const knownArtists = [
+      { name: 'YOASOBI', aliases: [] },
+      { name: 'tricot', aliases: [] },
+      { name: 'King Gnu', aliases: ['KingGnu'] },
+      { name: '藤井風', aliases: ['藤井 風'] },
+      { name: '米津玄師', aliases: ['米津 玄師'] },
+      { name: '羊文學', aliases: ['羊文学', 'Hitsujibungaku'] },
+      { name: 'toe', aliases: [] },
+      { name: '告五人', aliases: [] },
+    ];
+
+    const storageKey = 'livetrack-confirmed-artists-v1';
+    const byId = id => document.getElementById(id);
+    const form = byId('add-form');
+    const input = byId('artist-name');
+    const review = byId('review');
+    const artistsList = byId('artists');
+    const exportButton = byId('export');
+    const status = byId('status');
+    let artists = loadArtists();
+    let pending = null;
+
+    function clean(value) {
+      return value.trim().replace(/\s+/gu, ' ');
+    }
+
+    function key(value) {
+      return clean(value.normalize('NFKC')).toLowerCase();
+    }
+
+    function validName(value, maxLength = 100) {
+      return value.length <= maxLength && /[\p{L}\p{N}]/u.test(value) && !/[\p{Cc}\p{Cf}]/u.test(value);
+    }
+
+    function loadArtists() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Array.isArray(saved)) {
+          return saved.filter(name => typeof name === 'string' && validName(name));
+        }
+      } catch {}
+      return [];
+    }
+
+    function setStatus(message) {
+      status.textContent = message;
+    }
+
+    function save(message) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(artists));
+      } catch {
+        message += ' 瀏覽器無法儲存名單，請先下載 Markdown 副本。';
+      }
+      render();
+      setStatus(message);
+    }
+
+    function render() {
+      artistsList.replaceChildren();
+      for (const name of artists) {
+        const item = document.createElement('li');
+        const row = document.createElement('div');
+        const label = document.createElement('span');
+        const remove = document.createElement('button');
+        row.className = 'artist-row';
+        label.textContent = name;
+        remove.type = 'button';
+        remove.textContent = '移除';
+        remove.setAttribute('aria-label', '移除 ' + name);
+        remove.addEventListener('click', () => {
+          artists = artists.filter(artist => key(artist) !== key(name));
+          save('已移除「' + name + '」。');
+        });
+        row.append(label, remove);
+        item.append(row);
+        artistsList.append(item);
+      }
+      byId('count').textContent = artists.length + ' 位';
+      byId('empty').hidden = artists.length > 0;
+      renderVenues();
+      exportButton.disabled = artists.length === 0 && venues.length === 0;
+    }
+
+    // Count a neighbouring letter swap as one edit, along with insertion, deletion and substitution.
+    function editDistance(first, second) {
+      const a = [...first];
+      const b = [...second];
+      const rows = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      rows[0] = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          rows[i][j] = Math.min(
+            rows[i - 1][j] + 1,
+            rows[i][j - 1] + 1,
+            rows[i - 1][j - 1] + Number(a[i - 1] !== b[j - 1])
+          );
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+          }
+        }
+      }
+      return rows[a.length][b.length];
+    }
+
+    function matchName(raw) {
+      const catalog = new Map(knownArtists.map(artist => [key(artist.name), artist]));
+      for (const name of artists) {
+        if (!catalog.has(key(name))) catalog.set(key(name), { name });
+      }
+      const result = matchEntries(raw, catalog.values());
+      return result.match ? { name: result.match.name } : { suggestions: result.suggestions.map(entry => entry.name) };
+    }
+
+    function matchEntries(raw, catalog) {
+      const inputKey = key(raw);
+      const exact = [];
+      const similar = [];
+      for (const entry of catalog) {
+        const forms = [entry.name, ...(entry.aliases || [])].map(key);
+        if (forms.includes(inputKey)) {
+          exact.push(entry);
+          continue;
+        }
+        const matches = forms.filter(formKey => editDistance(inputKey, formKey) === 1);
+        if (matches.length) {
+          const safe = matches.some(formKey => /^[a-z ]{5,}$/u.test(formKey)
+            && /^[a-z ]{5,}$/u.test(inputKey));
+          similar.push({ entry, safe });
+        }
+      }
+
+      if (exact.length === 1) return { match: exact[0] };
+      if (exact.length > 1) return { suggestions: exact };
+      if (similar.length === 1 && similar[0].safe) return { match: similar[0].entry };
+      return { suggestions: similar.map(result => result.entry) };
+    }
+
+    function hideReview() {
+      pending = null;
+      review.hidden = true;
+      byId('muse-prompt').hidden = true;
+      byId('show-muse').setAttribute('aria-expanded', 'false');
+    }
+
+    function addArtist(name, raw) {
+      hideReview();
+      form.reset();
+      const correction = name === raw ? '' : '已將「' + raw + '」修正為「' + name + '」。';
+      if (artists.some(artist => key(artist) === key(name))) {
+        setStatus(correction + '「' + name + '」已在追蹤名單。');
+      } else {
+        artists.push(name);
+        save(correction || '已新增「' + name + '」。');
+      }
+      input.focus();
+    }
+
+    function requestReview(raw, suggestions) {
+      pending = raw;
+      const candidates = byId('candidates');
+      candidates.replaceChildren();
+      byId('review-title').textContent = suggestions.length
+        ? '「' + raw + '」可能是下列名稱。請選擇正確的音樂人，或檢查拼字。'
+        : '無法判斷「' + raw + '」是哪位音樂人。請檢查名稱或先用 Muse 查證。';
+      for (const name of suggestions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = '使用 ' + name;
+        button.addEventListener('click', () => addArtist(name, raw));
+        candidates.append(button);
+      }
+      review.hidden = false;
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      hideReview();
+      setStatus('');
+      const name = clean(input.value);
+      if (!validName(name)) {
+        setStatus('請檢查名稱，並輸入包含文字或數字的音樂人名稱。');
+        return;
+      }
+      const match = matchName(name);
+      if (match.name) addArtist(match.name, name);
+      else requestReview(name, match.suggestions);
+    });
+    input.addEventListener('input', () => {
+      hideReview();
+      setStatus('');
+    });
+    byId('edit-name').addEventListener('click', () => {
+      hideReview();
+      input.focus();
+      input.select();
+    });
+    byId('accept-name').addEventListener('click', () => {
+      if (pending) addArtist(pending, pending);
+    });
+    byId('show-muse').addEventListener('click', () => {
+      if (!pending) return;
+      const field = byId('muse-text');
+      field.value =
+        '請查證音樂人名稱「' + pending + '」。優先查看藝人官網、唱片公司或官方售票頁。' +
+        '如果能唯一辨識，請回覆正式名稱、原輸入是否為別名或拼字錯誤、原始來源連結。' +
+        '如果有同名候選或找不到可靠來源，請列出你能確認的資訊，並請我核對，先不要新增名單。';
+      byId('muse-prompt').hidden = false;
+      byId('show-muse').setAttribute('aria-expanded', 'true');
+      field.focus();
+      field.select();
+    });
+
+
+    const venueStorageKey = 'livetrack-followed-venues-v1';
+    const venueInput = byId('roster-venue-name');
+    const venueCity = byId('roster-venue-city');
+    const venueUrl = byId('roster-venue-url');
+    const venueForm = byId('roster-venue-form');
+    const venueReview = byId('venue-review');
+    const knownVenues = [
+      ['Legacy Taipei', '台北'], ['Zepp Shinjuku', '東京'], ['YES24 Live Hall', '首爾'],
+      ['Roundhouse', '倫敦'], ['The Wiltern', '洛杉磯'], ['Enmore Theatre', '雪梨'],
+      ['The Old Biscuit Mill', '開普敦'], ['BIGCAT', '大阪'], ['LIVE WAREHOUSE', '高雄'],
+      ['Columbiahalle', '柏林'], ['Music Zone', '香港'], ['History', '多倫多'],
+    ].map(([name, city]) => ({ name, city }));
+
+    function venueId(name, city) {
+      return JSON.stringify([key(name), key(city)]);
+    }
+
+    function officialUrl(value) {
+      try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function storedVenues(list) {
+      if (!Array.isArray(list)) return [];
+      const entries = new Map();
+      for (const venue of list) {
+        if (typeof venue?.name !== 'string' || !validName(venue.name, 120)) continue;
+        const city = typeof venue.city === 'string' ? clean(venue.city).slice(0, 80) : '';
+        const name = clean(venue.name);
+        entries.set(venueId(name, city), { name, city, scheduleUrl: officialUrl(venue.scheduleUrl) });
+      }
+      return [...entries.values()];
+    }
+
+    function localRecord(storageName) {
+      try { return JSON.parse(localStorage.getItem(storageName)); }
+      catch { return null; }
+    }
+
+    const savedVenueRoster = localRecord(venueStorageKey);
+    let venues = storedVenues(savedVenueRoster?.venues);
+    let legacyMigrated = Boolean(savedVenueRoster?.legacyMigrated);
+    let pendingVenue = null;
+
+    function saveVenueRoster() {
+      try {
+        localStorage.setItem(venueStorageKey, JSON.stringify({ venues, legacyMigrated }));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function transferLegacyVenues() {
+      const payload = new URLSearchParams(location.hash.slice(1)).get('legacy-venues');
+      if (!legacyMigrated) {
+        const previous = localRecord('livetrack-mvp-v1');
+        let transferred = [];
+        if (payload && payload.length < 250000) {
+          try { transferred = storedVenues(JSON.parse(payload)); }
+          catch {}
+        }
+        const legacy = [...storedVenues(previous?.managedVenues ? [] : previous?.venues), ...transferred];
+        if (legacy.length) {
+          venues = storedVenues([...legacy, ...venues]);
+          legacyMigrated = true;
+          saveVenueRoster();
+        }
+      }
+      if (payload !== null) {
+        try { history.replaceState(null, '', location.pathname + location.search); }
+        catch {}
+      }
+    }
+
+    function venueLabel(venue) {
+      return [venue.name, venue.city].filter(Boolean).join(' · ');
+    }
+
+    function buildVenuePrompt() {
+      const toSearch = venues.map(venue => ({
+        venueId: venueId(venue.name, venue.city), name: venue.name, city: venue.city,
+        officialSchedule: venue.scheduleUrl || null,
+      }));
+      return [
+        '請查詢以下場館未來 90 天已公開且可查證的現場音樂演出，讓我發掘新樂團。',
+        JSON.stringify(toSearch, null, 2),
+        '優先採用場館官方節目表、主辦方公告或官方售票頁。使用場館當地的日期和時間，同場演出只列一筆，所有藝人放入 artists。保留可支持該場次的原始網址。',
+        '回傳可貼入 LiveTrack 月曆的 JSON，venueId 須逐字沿用上述名單。',
+        '{"events":[{"venueId":"名單中的場館 ID","date":"YYYY-MM-DD","time":null,"title":"演出名稱","artists":["藝人或樂團"],"country":"國家","region":"地區","sourceUrl":"https://官方演出頁"}]}',
+        'time 使用 HH:MM 或 null。未公布藝人用空陣列。region 只使用台灣、日本、其他亞洲、歐洲、美洲、大洋洲、非洲其中一項，未知用 null。無法查證場次時回傳 {"events":[]}。',
+      ].join('\n\n');
+    }
+
+    function renderVenues() {
+      const list = byId('roster-venues');
+      list.replaceChildren();
+      for (const venue of venues) {
+        const item = document.createElement('li');
+        const row = document.createElement('div');
+        row.className = 'artist-row';
+        const label = document.createElement('span');
+        label.textContent = venueLabel(venue);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '移除';
+        remove.setAttribute('aria-label', '移除 ' + venueLabel(venue));
+        remove.addEventListener('click', () => {
+          venues = venues.filter(entry => entry !== venue);
+          saveVenues('已移除「' + venue.name + '」。');
+        });
+        row.append(label, remove);
+        item.append(row);
+        list.append(item);
+      }
+      byId('roster-venue-count').textContent = venues.length + ' 個';
+      byId('venue-empty').hidden = venues.length > 0;
+      byId('venue-muse').hidden = !venues.length;
+      byId('venue-prompt').value = venues.length ? buildVenuePrompt() : '';
+      const calendarVenues = venues.map(({ name, city }) => ({ name, city }));
+      byId('calendar-link').href = 'LiveTrack_v0.2.html#' + new URLSearchParams({
+        venues: JSON.stringify(calendarVenues),
+      });
+    }
+
+    function saveVenues(message) {
+      if (!saveVenueRoster()) message += ' 瀏覽器無法保存，請先下載名單。';
+      render();
+      byId('venue-status').textContent = message;
+    }
+
+    function clearVenueReview() {
+      pendingVenue = null;
+      venueReview.hidden = true;
+    }
+
+    function addVenue(venue, typed) {
+      clearVenueReview();
+      venueForm.reset();
+      const id = venueId(venue.name, venue.city);
+      const existing = venues.find(entry => venueId(entry.name, entry.city) === id);
+      const correction = venue.name !== typed ? '已將「' + typed + '」修正為「' + venue.name + '」。' : '';
+      if (existing) {
+        if (venue.scheduleUrl) existing.scheduleUrl = venue.scheduleUrl;
+        saveVenues(correction + '「' + venue.name + '」已在追蹤名單。');
+      } else {
+        venues.push(venue);
+        saveVenues(correction + '已追蹤「' + venue.name + '」。');
+      }
+      venueInput.focus();
+    }
+
+    function requestVenueReview(typed, suggestions) {
+      pendingVenue = typed;
+      const buttons = byId('venue-candidates');
+      buttons.replaceChildren();
+      byId('venue-review-title').textContent = suggestions.length
+        ? '請選擇正確的場館，或核對你輸入的名稱與城市。'
+        : '無法確認「' + typed.name + '」是哪個場館，請核對名稱與城市。';
+      for (const venue of suggestions) {
+        const candidate = document.createElement('button');
+        candidate.type = 'button';
+        candidate.textContent = '使用 ' + venueLabel(venue);
+        candidate.addEventListener('click', () => addVenue({ ...venue, scheduleUrl: typed.scheduleUrl }, typed.name));
+        buttons.append(candidate);
+      }
+      venueReview.hidden = false;
+    }
+
+    venueForm.addEventListener('submit', event => {
+      event.preventDefault();
+      clearVenueReview();
+      byId('venue-status').textContent = '';
+      const name = clean(venueInput.value);
+      const city = clean(venueCity.value);
+      const scheduleUrl = officialUrl(venueUrl.value);
+      if (!validName(name, 120) || (venueUrl.value.trim() && !scheduleUrl)) {
+        byId('venue-status').textContent = '請檢查場館名稱與節目表網址。';
+        return;
+      }
+      const catalog = storedVenues([...knownVenues, ...venues]).filter(venue => !city || key(venue.city) === key(city));
+      const result = matchEntries(name, catalog);
+      const typed = { name, city, scheduleUrl };
+      if (result.match) {
+        const match = result.match;
+        addVenue({ ...match, scheduleUrl: scheduleUrl || match.scheduleUrl }, name);
+      } else requestVenueReview(typed, result.suggestions);
+    });
+
+    venueForm.addEventListener('input', clearVenueReview);
+    byId('edit-venue').addEventListener('click', () => {
+      clearVenueReview();
+      venueInput.focus();
+      venueInput.select();
+    });
+    byId('accept-venue').addEventListener('click', () => {
+      if (pendingVenue) addVenue(pendingVenue, pendingVenue.name);
+    });
+    byId('venue-prompt').addEventListener('focus', event => event.target.select());
+    transferLegacyVenues();
+
+    function markdownText(value) {
+      return value.replace(/[\\`*_\[\]<>]/g, '\\$&');
+    }
+
+    function buildWatchlistMarkdown(date = new Date()) {
+      const dateParts = new Intl.DateTimeFormat('zh-TW', {
+        timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).formatToParts(date);
+      const dateKey = ['year', 'month', 'day']
+        .map(type => dateParts.find(part => part.type === type).value).join('-');
+      const artistLines = artists.map(name => '- ' + markdownText(name));
+      const venueLines = venues.flatMap(venue => {
+        const entry = '- ' + markdownText(venueLabel(venue));
+        return venue.scheduleUrl
+          ? [entry, '  - [官方節目表](<' + venue.scheduleUrl + '>)']
+          : [entry];
+      });
+      return [
+        '# LiveTrack 追蹤名單',
+        '',
+        '名單確認日期 ' + dateKey + '（台灣時間）',
+        '',
+        '## 追蹤音樂人',
+        '',
+        ...(artistLines.length ? artistLines : ['目前沒有追蹤的音樂人。']),
+        '',
+        '## 追蹤場館',
+        '',
+        ...(venueLines.length ? venueLines : ['目前沒有追蹤的場館。']),
+        '',
+        '## 本期報表',
+        '',
+        '- 查詢名單中的音樂人與場館已公布的未來現場音樂演出，並標記場館節目中的新樂團。',
+        '- 每場演出附上可查證的公告連結，演出日期和時間採場館當地時間。待核對的名稱與場次另外列出。',
+        '- 參照 `LiveTrack_v0.2.html` 產生新的獨立 HTML 報表，檔名用 `LiveTrack-YYYY-MM-DD.html`。報表使用本次查證的演出資料。',
+        '',
+      ].join('\n');
+    }
+
+    exportButton.addEventListener('click', () => {
+      const file = new Blob([buildWatchlistMarkdown()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'LiveTrack-追蹤名單.md';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus('已準備下載名單。請將 .md 檔上傳到 Muse。');
+    });
+
+    render();
+  </script>
+</body>
+</html>
